@@ -106,7 +106,7 @@ def _table(headers, rows, row_notes=None):
         body.append("<tr>" + "".join(cells) + "</tr>")
     return (
         '<p class="scroll-hint">Swipe sideways to read every column.</p>'
-        '<div class="scroll"><table><thead><tr>'
+        '<div class="scroll tracker"><table><thead><tr>'
         + head
         + "</tr></thead><tbody>"
         + "".join(body)

@@ -344,8 +344,7 @@ def check_subscription_page():
 
 def check_clean_strings():
     blob = "\n".join(read(rel) for rel in HTML_PAGES)
-    note = build_site.ROW_NOTES["deepseek-v4-pro"]["note"]
-    scanned = blob.replace(note, "")
+    scanned = blob
     if ("VER" + "IFY") in scanned or "\u2014" in scanned or "\u2013" in scanned:
         return False, "an open marker or a dash character remains"
     if re.search(r"(?i)\bpercent\b", scanned):

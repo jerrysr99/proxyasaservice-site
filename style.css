@@ -199,11 +199,16 @@ a { color: var(--teal-ink); }
 .plan p, .card p { margin: 0; }
 .plan .more { margin-top: auto; }
 
-.scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; -webkit-overflow-scrolling: touch; }
-.scroll table { width: max-content; min-width: 100%; }
-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; min-width: 680px; }
+.scroll { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; }
+.scroll.tracker { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.scroll.tracker table { width: max-content; min-width: 100%; }
+.scroll.tracker th, .scroll.tracker td { white-space: nowrap; }
+.compare { max-width: 100%; }
+.compare table { width: 100%; min-width: 0; table-layout: fixed; }
+.compare th, .compare td { white-space: normal; vertical-align: top; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
 th { background: var(--panel); text-align: left; color: var(--navy); font-weight: 600; }
-th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: normal; }
 td.wrap-cell { white-space: normal; }
 .scroll-hint { display: none; color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
 .tag {

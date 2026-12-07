@@ -33,7 +33,7 @@ ROW_NOTES = {
     "deepseek-v4-pro": {
         "label": "off-peak",
         "note": (
-            "DeepSeek V4 Pro peak (weekdays 01:00\u201304:00 and 06:00\u201310:00 UTC): "
+            "DeepSeek V4 Pro peak (weekdays 01:00 to 04:00 and 06:00 to 10:00 UTC): "
             "$1.32 / $3.96 per million tokens."
         ),
     }
@@ -275,8 +275,7 @@ def home(as_of):
 </section>
 <section>
 <h2>Why Choose Us</h2>
-<p class="scroll-hint">Swipe sideways to read every column.</p>
-<div class="scroll compare"><table>
+<div class="compare"><table>
 <thead><tr><th scope="col">They Do This</th><th scope="col">We Do More</th><th scope="col">Check It Yourself</th></tr></thead>
 <tbody>
 <tr><td>Most usage dashboards report what was consumed.</td><td class="more-col">We price every call at the rate in force for the model that actually served it, and keep a sealed record of each one.</td><td>Make a call in the trial, then open its record: the model served and the rate are on it.</td></tr>
@@ -752,7 +751,6 @@ def guard(files):
         "update this page " + "daily",
         "every " + "day",
     )
-    peak_note = ROW_NOTES["deepseek-v4-pro"]["note"]
     phrase_tokens = {
         "hello" + "@",
         "updated " + "daily",
@@ -761,8 +759,7 @@ def guard(files):
     }
     hits = []
     for path, text in files:
-        scanned = text.replace(peak_note, "")
-        folded = scanned.lower()
+        folded = text.lower()
         for token in banned:
             if token in phrase_tokens:
                 if token in folded:
@@ -770,13 +767,11 @@ def guard(files):
                 continue
             if token == "http://":
                 # The sitemap protocol namespace is an identifier, not a fetch.
-                remainder = scanned.replace(SITEMAP_NS, "")
+                remainder = text.replace(SITEMAP_NS, "")
                 if "http://" in remainder or (SITEMAP_NS in text and not path.endswith("sitemap.xml")):
                     hits.append(f"{path}: found 'http://'")
                 continue
-            if token == "\u2013" and "\u2013" not in scanned:
-                continue
-            if token in scanned:
+            if token in text:
                 hits.append(f"{path}: found {token!r}")
     if hits:
         raise SystemExit("refusing to write:\n" + "\n".join(hits))
