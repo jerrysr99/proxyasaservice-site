@@ -342,6 +342,29 @@ def check_subscription_page():
     return True, "Copilot only on the vendor line, Cursor stays in the hand-entry list, alerts and spend views are present"
 
 
+def visible_text(html):
+    text = re.sub(r"(?is)<(script|style|head)\b.*?</\1>", " ", html)
+    text = re.sub(r"(?s)<!--.*?-->", " ", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    return text
+
+
+def check_no_agent_word():
+    """Public pages must not say agent or agents. AgentU and agentu.ai stay allowed."""
+    hits = []
+    pattern = re.compile(r"\bagents?\b", re.IGNORECASE)
+    for rel in HTML_PAGES:
+        text = visible_text(read(rel))
+        text = re.sub(r"agentu\.ai", " ", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bAgentU\b", " ", text)
+        found = pattern.findall(text)
+        if found:
+            hits.append(f"{rel}: {', '.join(found)}")
+    if hits:
+        return False, "; ".join(hits)
+    return True, "no agent or agents in visible page text"
+
+
 def check_clean_strings():
     blob = "\n".join(read(rel) for rel in HTML_PAGES)
     scanned = blob
@@ -374,6 +397,7 @@ def main():
         ("contact", check_contact),
         ("claims", check_claims),
         ("subscription", check_subscription_page),
+        ("no-agent-word", check_no_agent_word),
         ("clean-strings", check_clean_strings),
     ]
     failed = 0

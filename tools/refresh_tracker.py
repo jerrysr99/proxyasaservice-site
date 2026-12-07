@@ -153,13 +153,13 @@ def refresh(candidate, expect_md5, now):
     candidate = Path(candidate)
     if not candidate.is_file():
         return 1, [f"not found: {candidate}"], []
-    if tracked_changes():
-        return 1, ["tracked files already differ from HEAD; refresh refused"], []
     raw = candidate.read_bytes()
     current = json.loads(TRACKER_PATH.read_text(encoding="utf-8"))
     errors = problems(raw, current, expect_md5, now)
     if errors:
         return 1, errors, []
+    if tracked_changes():
+        return 1, ["tracked files already differ from HEAD; refresh refused"], []
 
     previous = TRACKER_PATH.read_bytes()
     TRACKER_PATH.write_bytes(raw)

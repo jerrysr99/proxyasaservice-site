@@ -187,7 +187,7 @@ def plan_cards(as_of):
     team = f"""<article class="plan">
 <h3>Team</h3>
 <p class="price">Contact Us</p>
-<p>A monthly allowance for a team or agent fleet. Token pools and Subscription Tracking are planned. {coming()}</p>
+<p>A monthly allowance for a team. Token pools and Subscription Tracking are planned. {coming()}</p>
 </article>"""
     enterprise = f"""<article class="plan">
 <h3>Enterprise</h3>
@@ -370,7 +370,7 @@ def product():
         ("Sealed Record for Every Call", "Each call writes a Token Detail Record: model, tokens, price, time. Records are sealed so changes can be detected."),
         ("Only Eligible Models Are Used", "Routing skips models that are inactive, have no key or have no active price."),
         ("Budgets and Loop Protection", "Budgets alert you as spend nears a limit, and blocking is optional. Loop protection can stop runaway repeat calls when it is turned on for your account."),
-        ("Attribution You Can Trust", "The account and user on every record come from your key, not from a header the caller sends. Agent names are labels you choose."),
+        ("Attribution You Can Trust", "The account and user on every record come from your key, not from a header the caller sends. Labels are names you choose."),
         ("Clear Errors", "The vendor's status and reason come through, not a generic failure."),
         ("Web Search Fees Counted", "Fees for built-in web search are metered and added to the call's price."),
         ("Separate Accounts", "Each account is kept apart and can have its own pricing rules."),
@@ -505,9 +505,9 @@ def docs():
     main = f"""<section>
 <h2>Quick Start</h2>
 <ol class="steps">
-<li>Start your 7-day free trial at <a href="/start/">Start</a>. After sign-up your key is shown once on screen, with a copyable setup text you can paste into your agent. A one-time link to collect the key is also emailed as a backup.</li>
+<li>Start your 7-day free trial at <a href="/start/">Start</a>. After sign-up your key is shown once on screen, with a copyable setup text you can paste into your tool. A one-time link to collect the key is also emailed as a backup.</li>
 <li>Set your tool's base URL to <code>https://proxy.agentu.ai/v1</code> (OpenAI-style clients) or <code>https://proxy.agentu.ai</code> (Anthropic-style clients) and use your key.</li>
-<li>Send a call. Optional: add an <code>x-proxy-actor</code> header with your agent's name so usage is labeled by agent. Do not put personal names or secrets in it.</li>
+<li>Send a call. Optional: add an <code>x-proxy-actor</code> header with a label you choose so usage is grouped by that label. Do not put personal names or secrets in it.</li>
 <li>Open your usage view to see the call, its price and its record.</li>
 </ol>
 </section>
@@ -516,7 +516,7 @@ def docs():
 <div class="scroll"><table class="plain">
 <thead><tr><th scope="col">Reply</th><th scope="col">Meaning</th></tr></thead>
 <tbody>
-<tr><td>Rejection naming a model with no price</td><td>You are making a call to {{model id}} with no pricing information available. Request rejected at YYYY-MM-DD HH:MM:SS UTC; no charge. The call is not billed. HTTP 422, code model_not_priced.</td></tr>
+<tr><td>Rejection naming a model with no price</td><td>You are making a call to example-model-1 with no pricing information available. Request rejected at 2026-12-07 16:04:05 UTC; no charge. Request ID req_7f3c9a12. The call is not billed. HTTP 422, error.code model_not_priced.</td></tr>
 <tr><td><code>429 insufficient_quota</code></td><td>A limit on your account was reached. The message names the limit. Budgets alert by default, so this appears when blocking is turned on for a budget. Loop protection returns <code>429 loop_guard_triggered</code> and request-rate limits return <code>429 rate_limit_exceeded</code>. Back off and retry later.</td></tr>
 <tr><td>Vendor errors</td><td>Status and reason are passed through.</td></tr>
 </tbody></table></div>
