@@ -60,12 +60,15 @@ def _row(row, fields, where, errors):
     if not isinstance(row, dict):
         errors.append(f"{where}: row must be an object")
         return
+    allowed = set(fields) | {"band"}
     missing = [name for name in fields if name not in row]
-    extra = [name for name in row if name not in fields]
+    extra = [name for name in row if name not in allowed]
     if missing:
         errors.append(f"{where}: missing field {', '.join(missing)}")
     if extra:
         errors.append(f"{where}: unexpected field {', '.join(extra)}")
+    if "band" in row and row["band"] not in ("off-peak", "peak"):
+        errors.append(f"{where}: band must be off-peak or peak")
 
 
 def validate(data, now):

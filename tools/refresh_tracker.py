@@ -94,6 +94,48 @@ def _scan_strings(node, where, errors):
             errors.append(f"{where}: dash in value")
 
 
+def check_bands(data):
+    """Optional band is off-peak or peak. Pairs are required on frontier and newly_tracked."""
+    errors = []
+    if not isinstance(data, dict):
+        return errors
+    for label, require_pair in (
+        ("frontier", True),
+        ("newly_tracked", True),
+        ("recent_changes", False),
+    ):
+        rows = data.get(label)
+        if not isinstance(rows, list):
+            continue
+        index = 0
+        while index < len(rows):
+            row = rows[index]
+            if not isinstance(row, dict) or "band" not in row:
+                index += 1
+                continue
+            band = row.get("band")
+            where = f"{label}[{index}]"
+            if band not in ("off-peak", "peak"):
+                errors.append(f"{where}: band must be off-peak or peak")
+                index += 1
+                continue
+            if not require_pair:
+                index += 1
+                continue
+            nxt = rows[index + 1] if index + 1 < len(rows) else None
+            if (
+                band != "off-peak"
+                or not isinstance(nxt, dict)
+                or nxt.get("model") != row.get("model")
+                or nxt.get("band") != "peak"
+            ):
+                errors.append(f"{where}: band rows must be an adjacent off-peak then peak pair")
+                index += 1
+                continue
+            index += 2
+    return errors
+
+
 def has_grok(data):
     rows = data.get("frontier")
     if not isinstance(rows, list):
@@ -119,6 +161,7 @@ def problems(raw, current, expect_md5, now):
         errors.append(f"invalid json: {exc}")
         return errors
     errors.extend(validate_tracker.validate(data, now))
+    errors.extend(check_bands(data))
     _scan_strings(data, "", errors)
     if not has_grok(data):
         errors.append("frontier has no xAI grok row")

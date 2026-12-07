@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Build the static site into the repository root.
 
-CONTACT_EMAIL is None until an address is approved. Set it to a string
-and rebuild to turn every mailto back on.
+CONTACT_EMAIL is the public address. Every mailto is generated from it.
 
 TRACKER_PATH is the only tracker data file. Drop a new JSON there and rebuild.
 """
 
-# None until a contact address is approved. One-line switch for every mailto.
-CONTACT_EMAIL = None
+# Public contact address. Every mailto is generated from this one line.
+CONTACT_EMAIL = "hello@proxyasaservice.com"
 
 import html
 import sys
@@ -28,16 +27,6 @@ TRACKER_PATH = ROOT / "data" / "tracker.json"
 BUILD_DATE = "December 7, 2026"
 SIGNUP_URL = "https://agentu.ai/#/signup"
 SITE = "https://proxyasaservice.com"
-# Labels and notes keyed by model id. The data file stays unchanged.
-ROW_NOTES = {
-    "deepseek-v4-pro": {
-        "label": "off-peak",
-        "note": (
-            "DeepSeek V4 Pro peak (weekdays 01:00 to 04:00 and 06:00 to 10:00 UTC): "
-            "$1.32 / $3.96 per million tokens."
-        ),
-    }
-}
 
 NAV = [
     ("/price-tracker/", "Price Tracker", None),
@@ -159,10 +148,11 @@ def header(current):
 
 def footer():
     links = link_list(FOOTER + [("/#subscribe", "Subscribe", None)], "")
+    mail = f"<li>{mailto()}</li>" if CONTACT_EMAIL else ""
     return f"""<footer>
 <div class="wrap">
 <p class="copy">&copy; 2026 ProxyAsAService</p>
-<nav aria-label="Footer"><ul>{links}</ul></nav>
+<nav aria-label="Footer"><ul>{links}{mail}</ul></nav>
 </div>
 </footer>"""
 
@@ -746,13 +736,11 @@ def guard(files):
         "meta" + "data only",
         "quota_" + "exceeded",
         "$18" + ".99",
-        "hello" + "@",
         "updated " + "daily",
         "update this page " + "daily",
         "every " + "day",
     )
     phrase_tokens = {
-        "hello" + "@",
         "updated " + "daily",
         "update this page " + "daily",
         "every " + "day",
@@ -783,7 +771,7 @@ def main():
     if errors:
         raise SystemExit("tracker failed validation:\n" + "\n".join(errors))
     label = as_of_label(data)
-    fragment = tracker_html.render_tracker(data, now, ROW_NOTES)
+    fragment = tracker_html.render_tracker(data, now)
     pages = {
         "/": home(label),
         "/price-tracker/": price_tracker(fragment, label),

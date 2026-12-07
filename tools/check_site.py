@@ -160,12 +160,13 @@ def check_grok_fixture():
     frontier = page.split('id="frontier"', 1)[-1]
     if "xAI" not in frontier or "grok-4.7" not in frontier:
         return False, "frontier table is missing xAI grok-4.7"
-    if "off-peak" not in frontier or "deepseek-v4-pro" not in frontier:
+    if ">off-peak</span>" not in frontier or "deepseek-v4-pro" not in frontier:
         return False, "off-peak label is missing from the DeepSeek row"
-    note = build_site.ROW_NOTES["deepseek-v4-pro"]["note"]
-    if note not in frontier:
-        return False, "peak price note is missing under the frontier table"
-    return True, "frontier table includes xAI grok-4.7 and the DeepSeek off-peak note"
+    if ">peak</span>" not in frontier:
+        return False, "peak label is missing from the frontier table"
+    if tracker_html.BAND_NOTE not in frontier:
+        return False, "time-of-day footnote is missing under the frontier table"
+    return True, "frontier table includes xAI grok-4.7 and peak and off-peak tags"
 
 
 def check_links():

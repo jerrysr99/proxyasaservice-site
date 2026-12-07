@@ -15,7 +15,7 @@ import refresh_tracker
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL = refresh_tracker.TRACKER_PATH
-REAL_MD5 = "6eda6973f986ec619c0ca523f80db6b3"
+REAL_MD5 = "a236d9551d113be5a3b9a613ff18ac0c"
 
 
 def load_real():
@@ -85,6 +85,37 @@ class RefreshTests(unittest.TestCase):
         data["frontier"][0]["vendor"] = "OpenAI\u2013lab"
         errors = self.check(data)
         self.assertTrue(any("dash in value" in item for item in errors))
+
+    def test_valid_band_pair(self):
+        data = newer(load_real())
+        errors = [item for item in self.check(data) if "band" in item]
+        self.assertEqual(errors, [])
+
+    def test_bad_band_value(self):
+        data = newer(load_real())
+        data["frontier"][-1]["band"] = "night"
+        errors = self.check(data)
+        self.assertTrue(any("band must be off-peak or peak" in item for item in errors))
+
+    def test_peak_before_off_peak(self):
+        data = newer(load_real())
+        pair = [row for row in data["frontier"] if row.get("model") == "deepseek-v4-pro"]
+        self.assertEqual([row.get("band") for row in pair], ["off-peak", "peak"])
+        pair[0]["band"], pair[1]["band"] = "peak", "off-peak"
+        errors = self.check(data)
+        self.assertTrue(any("off-peak then peak" in item for item in errors))
+
+    def test_unpaired_band_in_frontier(self):
+        data = newer(load_real())
+        data["frontier"] = [row for row in data["frontier"] if row.get("band") != "peak"]
+        errors = self.check(data)
+        self.assertTrue(any("off-peak then peak" in item for item in errors))
+
+    def test_single_band_in_recent_changes_ok(self):
+        data = newer(load_real())
+        data["recent_changes"][0]["band"] = "peak"
+        errors = [item for item in self.check(data) if "band" in item]
+        self.assertEqual(errors, [])
 
     def test_pass(self):
         data = newer(load_real())

@@ -69,24 +69,23 @@ def _as_of_line(label):
     return f'<p class="asof">Prices as of {esc(label)}.</p>'
 
 
-def _model_cell(model, row_notes):
-    info = (row_notes or {}).get(model) or {}
-    label = info.get("label")
-    tag = f' <span class="tag">{esc(label)}</span>' if label else ""
+BAND_NOTE = "Rows marked peak and off-peak are the same model priced by time of day."
+
+
+def _model_cell(model, band):
+    tag = f' <span class="tag">{esc(band)}</span>' if band else ""
     return f'<td class="mono">{esc(model)}{tag}</td>'
 
 
-def _notes_after(rows, row_notes):
-    seen = []
+def _band_note(rows):
     for row in rows:
-        model = next((value for kind, value in row if kind == "model"), None)
-        note = ((row_notes or {}).get(model) or {}).get("note") if model else None
-        if note and note not in seen:
-            seen.append(note)
-    return "".join(f'<p class="note">{esc(note)}</p>' for note in seen)
+        for kind, value in row:
+            if kind == "model" and isinstance(value, tuple) and value[1] in ("off-peak", "peak"):
+                return f'<p class="note">{esc(BAND_NOTE)}</p>'
+    return ""
 
 
-def _table(headers, rows, row_notes=None):
+def _table(headers, rows):
     head = "".join(f"<th scope=\"col\">{esc(name)}</th>" for name in headers)
     body = []
     for row in rows:
@@ -95,7 +94,8 @@ def _table(headers, rows, row_notes=None):
             if kind == "text":
                 cells.append(f"<td>{esc(value)}</td>")
             elif kind == "model":
-                cells.append(_model_cell(value, row_notes))
+                model, band = value if isinstance(value, tuple) else (value, None)
+                cells.append(_model_cell(model, band))
             elif kind == "money":
                 cells.append(f"<td class=\"num\">{esc(value)}</td>")
             elif kind == "change":
@@ -111,11 +111,11 @@ def _table(headers, rows, row_notes=None):
         + "</tr></thead><tbody>"
         + "".join(body)
         + "</tbody></table></div>"
-        + _notes_after(rows, row_notes)
+        + _band_note(rows)
     )
 
 
-def render_tracker(data, now, row_notes=None):
+def render_tracker(data, now):
     """Return the tracker sections, including a stale banner when required."""
     zone = ZoneInfo(data["tz"])
     as_of = datetime.fromisoformat(data["as_of_iso"]).astimezone(zone)
@@ -131,7 +131,7 @@ def render_tracker(data, now, row_notes=None):
         change_rows.append(
             [
                 ("text", row["vendor"]),
-                ("model", row["model"]),
+                ("model", (row["model"], row.get("band"))),
                 ("text", row["token_type"]),
                 ("money", format_usd(row["old"])),
                 ("money", format_usd(row["new"])),
@@ -149,7 +149,6 @@ def render_tracker(data, now, row_notes=None):
             _table(
                 ["Vendor", "Model", "Token Type", "Old", "New", "Effective", "Change vs Old"],
                 change_rows,
-                row_notes,
             )
         )
     else:
@@ -162,7 +161,7 @@ def render_tracker(data, now, row_notes=None):
         new_rows.append(
             [
                 ("text", row["vendor"]),
-                ("model", row["model"]),
+                ("model", (row["model"], row.get("band"))),
                 ("money", format_usd(row["input"])),
                 ("money", format_usd(row["cached_input"])),
                 ("money", format_usd(row["output"])),
@@ -176,7 +175,6 @@ def render_tracker(data, now, row_notes=None):
             _table(
                 ["Vendor", "Model", "Input", "Cached Input", "Output", "Recorded"],
                 new_rows,
-                row_notes,
             )
         )
     else:
@@ -189,7 +187,7 @@ def render_tracker(data, now, row_notes=None):
         front_rows.append(
             [
                 ("text", row["vendor"]),
-                ("model", row["model"]),
+                ("model", (row["model"], row.get("band"))),
                 ("money", format_usd(row["input"])),
                 ("money", format_usd(row["cached_input"])),
                 ("money", format_usd(row["output"])),
@@ -203,7 +201,6 @@ def render_tracker(data, now, row_notes=None):
             _table(
                 ["Vendor", "Model", "Input", "Cached Input", "Output", "Recorded"],
                 front_rows,
-                row_notes,
             )
         )
     else:
