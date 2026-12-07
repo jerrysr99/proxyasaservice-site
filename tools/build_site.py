@@ -270,8 +270,8 @@ def home(as_of):
 <tbody>
 <tr><td>Most usage dashboards report what was consumed.</td><td class="more-col">We price every call at the rate in force for the model that actually served it, and keep a sealed record of each one.</td><td>Make a call in the trial, then open its record: the model served and the rate are on it.</td></tr>
 <tr><td>Many tools estimate a cost when a model has no known price.</td><td class="more-col">A call to a model with no price is rejected with a clear message, never billed as zero and never guessed.</td><td>Call an unpriced model id. The reply names the model, the date and the time (UTC).</td></tr>
-<tr><td>Budgets often stop at one limit for a whole key.</td><td class="more-col">Budgets that alert by default with blocking as an option, and loop protection that can stop runaway repeat calls when it is turned on.</td><td>Set a budget in your console and watch it alert.</td></tr>
-<tr><td>Flat-fee AI subscriptions live in spreadsheets.</td><td class="more-col">Subscription Tracking puts them beside your API spend, with renewal and idle-license alerts. Planned for Team and Enterprise. {coming()}</td><td>Not available yet. Join the list on the <a href="/subscription-tracking/">Subscription Tracking</a> page.</td></tr>
+<tr><td>Some budget tools only send an alert, and requests carry on past the limit.</td><td class="more-col">Budgets that alert by default with blocking as an option, and loop protection that can stop runaway repeat calls when it is turned on.</td><td>Set a budget in your console and watch it alert.</td></tr>
+<tr><td>API spend and flat-fee subscriptions are often tracked in different places.</td><td class="more-col">Subscription Tracking will show them together. Planned for Team and Enterprise. {coming()}</td><td>Not available yet. Join the list on the <a href="/subscription-tracking/">Subscription Tracking page</a>.</td></tr>
 </tbody></table></div>
 </section>
 <section class="cta" id="subscribe">
@@ -617,8 +617,6 @@ def about(as_of):
 <p>Every charge is written once, sealed and checkable.</p>
 <h2>No Lock-In</h2>
 <p>Many vendors, one endpoint.</p>
-<h2>Every Row, Not a Sample</h2>
-<p>We check the full population.</p>
 </section>"""
     return page(title, description, "/about/", (hero, main))
 
