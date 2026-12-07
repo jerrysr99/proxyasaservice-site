@@ -69,7 +69,24 @@ def _as_of_line(label):
     return f'<p class="asof">Prices as of {esc(label)}.</p>'
 
 
-def _table(headers, rows):
+def _model_cell(model, row_notes):
+    info = (row_notes or {}).get(model) or {}
+    label = info.get("label")
+    tag = f' <span class="tag">{esc(label)}</span>' if label else ""
+    return f'<td class="mono">{esc(model)}{tag}</td>'
+
+
+def _notes_after(rows, row_notes):
+    seen = []
+    for row in rows:
+        model = next((value for kind, value in row if kind == "model"), None)
+        note = ((row_notes or {}).get(model) or {}).get("note") if model else None
+        if note and note not in seen:
+            seen.append(note)
+    return "".join(f'<p class="note">{esc(note)}</p>' for note in seen)
+
+
+def _table(headers, rows, row_notes=None):
     head = "".join(f"<th scope=\"col\">{esc(name)}</th>" for name in headers)
     body = []
     for row in rows:
@@ -78,7 +95,7 @@ def _table(headers, rows):
             if kind == "text":
                 cells.append(f"<td>{esc(value)}</td>")
             elif kind == "model":
-                cells.append(f"<td class=\"mono\">{esc(value)}</td>")
+                cells.append(_model_cell(value, row_notes))
             elif kind == "money":
                 cells.append(f"<td class=\"num\">{esc(value)}</td>")
             elif kind == "change":
@@ -88,15 +105,17 @@ def _table(headers, rows):
                 cells.append(f"<td>{esc(value)}</td>")
         body.append("<tr>" + "".join(cells) + "</tr>")
     return (
-        "<div class=\"scroll\"><table><thead><tr>"
+        '<p class="scroll-hint">Swipe sideways to read every column.</p>'
+        '<div class="scroll"><table><thead><tr>'
         + head
         + "</tr></thead><tbody>"
         + "".join(body)
         + "</tbody></table></div>"
+        + _notes_after(rows, row_notes)
     )
 
 
-def render_tracker(data, now):
+def render_tracker(data, now, row_notes=None):
     """Return the tracker sections, including a stale banner when required."""
     zone = ZoneInfo(data["tz"])
     as_of = datetime.fromisoformat(data["as_of_iso"]).astimezone(zone)
@@ -130,6 +149,7 @@ def render_tracker(data, now):
             _table(
                 ["Vendor", "Model", "Token Type", "Old", "New", "Effective", "Change vs Old"],
                 change_rows,
+                row_notes,
             )
         )
     else:
@@ -156,6 +176,7 @@ def render_tracker(data, now):
             _table(
                 ["Vendor", "Model", "Input", "Cached Input", "Output", "Recorded"],
                 new_rows,
+                row_notes,
             )
         )
     else:
@@ -182,6 +203,7 @@ def render_tracker(data, now):
             _table(
                 ["Vendor", "Model", "Input", "Cached Input", "Output", "Recorded"],
                 front_rows,
+                row_notes,
             )
         )
     else:

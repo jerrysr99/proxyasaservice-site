@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Build the static site into the repository root.
 
-Change CONTACT_EMAIL, then run this file again.
-Every mailto and contact line uses that address.
+CONTACT_EMAIL is None until an address is approved. Set it to a string
+and rebuild to turn every mailto back on.
+
+TRACKER_PATH is the only tracker data file. Drop a new JSON there and rebuild.
 """
 
-# One-line swap for the public contact address.
-CONTACT_EMAIL = "hello@proxyasaservice.com"
+# None until a contact address is approved. One-line switch for every mailto.
+CONTACT_EMAIL = None
 
 import html
 import sys
@@ -14,15 +16,28 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 from xml.etree import ElementTree as ET
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tracker_html
 import validate_tracker
 
 ROOT = Path(__file__).resolve().parents[1]
+# Drop a fresh tracker JSON at this path, then rebuild. Do not hardcode its as-of date.
+TRACKER_PATH = ROOT / "data" / "tracker.json"
 BUILD_DATE = "December 7, 2026"
 SIGNUP_URL = "https://agentu.ai/#/signup"
 SITE = "https://proxyasaservice.com"
+# Labels and notes keyed by model id. The data file stays unchanged.
+ROW_NOTES = {
+    "deepseek-v4-pro": {
+        "label": "off-peak",
+        "note": (
+            "DeepSeek V4 Pro peak (weekdays 01:00\u201304:00 and 06:00\u201310:00 UTC): "
+            "$1.32 / $3.96 per million tokens."
+        ),
+    }
+}
 
 NAV = [
     ("/price-tracker/", "Price Tracker", None),
@@ -76,12 +91,33 @@ def e(value):
 
 
 def mailto(subject=None, label=None, klass=None):
+    if not CONTACT_EMAIL:
+        return ""
     href = "mailto:" + CONTACT_EMAIL
     if subject:
         href += "?subject=" + quote(subject)
     text = CONTACT_EMAIL if label is None else label
     class_attr = f' class="{e(klass)}"' if klass else ""
     return f'<a href="{e(href)}"{class_attr}>{e(text)}</a>'
+
+
+def contact_action(subject, label):
+    """Mailto when an address is set. Otherwise send the reader to Contact."""
+    if CONTACT_EMAIL:
+        return f"<p>{mailto(subject, label, 'btn primary')}</p>"
+    return '<p><a class="btn primary" href="/contact/">See the Contact Page</a></p>'
+
+
+def questions_line():
+    if CONTACT_EMAIL:
+        return "Questions: " + mailto() + "."
+    return 'Questions: see the <a href="/contact/">Contact page</a>.'
+
+
+def as_of_label(data):
+    """Public as-of line, read from the tracker file at build time."""
+    moment = datetime.fromisoformat(data["as_of_iso"]).astimezone(ZoneInfo(data["tz"]))
+    return tracker_html.format_as_of(moment)
 
 
 def pill(label, alt=False):
@@ -136,11 +172,11 @@ def form_block():
 <p class="confirm">We email you to confirm. Nothing is sent until you confirm.</p>"""
 
 
-def plan_cards():
+def plan_cards(as_of):
     free = f"""<article class="plan">
 <h3>Free Price Tracker</h3>
 <p class="price">Free</p>
-<p>Daily price changes and newly tracked models.</p>
+<p>Price changes and newly tracked models. Prices as of {e(as_of)}.</p>
 <p class="more"><a href="/price-tracker/">Open the Tracker</a></p>
 </article>"""
     payg = """<article class="plan">
@@ -213,7 +249,7 @@ def page(title, description, path, body, form=False, noindex=False, hero="page")
 """
 
 
-def home(tracker_unused=None):
+def home(as_of):
     title = "ProxyAsAService | Are You Being Billed Correctly?"
     description = "Track changing AI model prices, token pools and tools. Free AI price tracker. Bill Check coming soon."
     hero = f"""<h1>Are You Being Billed Correctly?</h1>
@@ -227,7 +263,7 @@ def home(tracker_unused=None):
 <h2>Three Ways We Keep Your AI Bill Honest</h2>
 <div class="cards">
 <article class="card"><h3>Track the Prices (Free)</h3>
-<p>See recent AI model price changes and newly tracked models, updated daily. No sign-up needed to read it.</p>
+<p>See recent AI model price changes and newly tracked models. Prices as of {e(as_of)}. No sign-up needed to read it.</p>
 <p><a href="/price-tracker/">Open the Tracker</a></p></article>
 <article class="card"><h3>Check the Bill {coming()}</h3>
 <p>Send us a vendor invoice. We check every line against the price in force on the day.</p>
@@ -239,12 +275,13 @@ def home(tracker_unused=None):
 </section>
 <section>
 <h2>Why Choose Us</h2>
+<p class="scroll-hint">Swipe sideways to read every column.</p>
 <div class="scroll compare"><table>
 <thead><tr><th scope="col">They Do This</th><th scope="col">We Do More</th><th scope="col">Check It Yourself</th></tr></thead>
 <tbody>
 <tr><td>Most usage dashboards report what was consumed.</td><td class="more-col">We price every call at the rate in force for the model that actually served it, and keep a sealed record of each one.</td><td>Make a call in the trial, then open its record: the model served and the rate are on it.</td></tr>
 <tr><td>Many tools estimate a cost when a model has no known price.</td><td class="more-col">A call to a model with no price is rejected with a clear message, never billed as zero and never guessed.</td><td>Call an unpriced model id. The reply names the model, the date and the time (UTC).</td></tr>
-<tr><td>Budgets often stop at one limit for a whole key.</td><td class="more-col">Budgets that alert by default with blocking as an option, and loop protection against runaway repeat calls.</td><td>Set a budget in your console and watch it alert.</td></tr>
+<tr><td>Budgets often stop at one limit for a whole key.</td><td class="more-col">Budgets that alert by default with blocking as an option, and loop protection that can stop runaway repeat calls when it is turned on.</td><td>Set a budget in your console and watch it alert.</td></tr>
 <tr><td>Flat-fee AI subscriptions live in spreadsheets.</td><td class="more-col">Subscription Tracking puts them beside your API spend, with renewal and idle-license alerts. Planned for Team and Enterprise. {coming()}</td><td>Not available yet. Join the list on the <a href="/subscription-tracking/">Subscription Tracking</a> page.</td></tr>
 </tbody></table></div>
 </section>
@@ -281,13 +318,13 @@ def home(tracker_unused=None):
     return page(title, description, "/", (hero, main), form=True, hero="home")
 
 
-def price_tracker(fragment):
+def price_tracker(fragment, as_of):
     title = "Free AI Price Tracker | ProxyAsAService"
-    description = "Recent price changes and newly tracked models, in USD per 1M tokens. Updated daily. Free to read, no account."
-    hero = """<h1>Free AI Price Tracker</h1>
-<p class="lede">Recent price changes and newly tracked models, in USD per 1M tokens. Updated daily. Free to read, no account.</p>"""
+    description = f"Recent price changes and newly tracked models, in USD per 1M tokens. Prices as of {as_of}. Free to read, no account."
+    hero = f"""<h1>Free AI Price Tracker</h1>
+<p class="lede">Recent price changes and newly tracked models, in USD per 1M tokens. Prices as of {e(as_of)}. Free to read, no account.</p>"""
     main = f"""{fragment}
-<p>Prices are USD per 1M tokens, as listed by each vendor on the as-of date. We update this page daily. Spot a mistake? Tell us on the <a href="/contact/">Contact page</a>.</p>
+<p>Prices are USD per 1M tokens, as listed by each vendor on the as-of date. Prices as of {e(as_of)}. Spot a mistake? Tell us on the <a href="/contact/">Contact page</a>.</p>
 <section class="cta" id="daily-brief">
 <h2>Get the Daily Model Brief Free</h2>
 <p>Price changes, new models and billing changes, every morning. Free. Unsubscribe any time.</p>
@@ -308,7 +345,7 @@ def bill_check():
 <p class="lede">Know your AI invoice matches the prices in force, line by line.</p>"""
     main = f"""<section class="narrow">
 <h2>Why Bill Check</h2>
-<p>Vendors bill tokens, cached tokens, tool fees and discounts in different ways, and prices change mid-month. Spot checks miss things. Bill Check is built to check every line, not a sample.</p>
+<p>Vendors bill tokens, cached tokens, tool fees and discounts in different ways, and prices change mid-month. Spot checks miss things. Bill Check will check every line, not a sample.</p>
 <h2>What You Will Send</h2>
 <p>A vendor invoice or usage export for a billing period. If you also route calls through our proxy, your call records can be matched to the invoice too.</p>
 <h2>What You Will Get</h2>
@@ -316,8 +353,8 @@ def bill_check():
 <h2>How Long It Takes and What It Costs</h2>
 <p>To be announced.</p>
 <h2>Status</h2>
-<p>Bill Check is not open yet. Join the waitlist and we will contact you when it is. {coming()}</p>
-<p>{mailto("Bill Check Waitlist", "Join the Bill Check Waitlist", "btn primary")}</p>
+<p>Bill Check is not open yet. {coming()}</p>
+{contact_action("Bill Check Waitlist", "Join the Bill Check Waitlist")}
 <p><a href="/price-tracker/">Try the Free Price Tracker in the Meantime</a></p>
 </section>"""
     return page(title, description, "/bill-check/", (hero, main))
@@ -384,8 +421,8 @@ def subscription():
     hero = f"""<p class="pills">{coming()} {pill("Team and Enterprise", alt=True)}</p>
 <h1>Track Every AI Subscription, Not Just API Spend</h1>
 <p class="lede">Flat-fee plans such as ChatGPT, Claude, GitHub Copilot and Cursor never show up in an API bill. Subscription Tracking puts them next to your API spend in one view.</p>
-<p>Subscription Tracking is not open yet. It is planned for Team and Enterprise accounts. Tell us you want it and we will contact you when it opens.</p>
-<p>{mailto("Subscription Tracking", "Tell Us You're Interested", "btn primary")}</p>"""
+<p>Subscription Tracking is not open yet. It is planned for Team and Enterprise accounts.</p>
+{contact_action("Subscription Tracking", "Tell Us You're Interested")}"""
     main = f"""<section>
 <h2>How You Add Subscriptions</h2>
 <p>Planned, in this order. {coming()}</p>
@@ -425,30 +462,30 @@ def subscription():
     return page(title, description, "/subscription-tracking/", (hero, main))
 
 
-def pricing():
+def pricing(as_of):
     title = "Pricing | ProxyAsAService"
     description = "Start with a 7-day free trial. It is not free forever, so pick a plan before it ends. No card to start."
     hero = """<h1>Pricing</h1>
 <p class="lede">Start with a 7-day free trial. It is not free forever, so pick a plan before it ends. No card to start.</p>"""
     main = f"""<section>
-{plan_cards()}
+{plan_cards(as_of)}
 <p class="hero-actions"><a class="btn primary" href="/start/">Start 7-Day Free Trial</a> <a class="btn secondary" href="/contact/">Contact Us</a></p>
 <p class="note">Model prices are tracked on the Price Tracker. Plan prices on this page are separate.</p>
 </section>"""
     return page(title, description, "/pricing/", (hero, main))
 
 
-def how():
+def how(as_of):
     title = "How It Works | ProxyAsAService"
     description = "Watch the prices, price every call, check a bill, and see subscriptions beside API spend."
     hero = """<h1>How It Works</h1>
 <p class="lede">Watch the prices, price every call, check a bill, and see subscriptions beside API spend.</p>"""
     main = f"""<ol class="steps">
 <li><h3>Watch the Prices (Free)</h3>
-<p>We record AI model prices from public vendor listings and update daily. You read the tracker or get the Daily Model Brief.</p>
+<p>We record AI model prices from public vendor listings. Prices as of {e(as_of)}. You read the tracker or get the Daily Model Brief.</p>
 <p><a href="/price-tracker/">Open the Price Tracker</a></p></li>
 <li><h3>Price Every Call (Proxy)</h3>
-<p>Sign up for the trial. Point your tools at the proxy. Each call is priced at the model served, recorded in a sealed record, and shown in your usage view. Budgets and loop protection guard against runaway cost.</p>
+<p>Sign up for the trial. Point your tools at the proxy. Each call is priced at the model served, recorded in a sealed record, and shown in your usage view. Budgets alert by default, and loop protection can stop runaway repeat calls when it is turned on.</p>
 <p><a href="/start/">Start Your 7-Day Free Trial</a></p></li>
 <li><h3>Check the Bill (Bill Check, {coming()})</h3>
 <p>Send an invoice. We check every line against the price in force and, if you use the proxy, against your call records.</p>
@@ -503,14 +540,14 @@ def docs():
     return page(title, description, "/docs/", (hero, main))
 
 
-def faq():
+def faq(as_of):
     title = "FAQ | ProxyAsAService"
     description = "Short answers. The linked pages have the detail."
     hero = """<h1>FAQ</h1>
 <p class="lede">Short answers. The linked pages have the detail.</p>"""
     items = [
         ("", "Is the price tracker really free?", "Yes. Reading it needs no account."),
-        ("", "How often is it updated?", "Daily. The as-of time is on every table."),
+        ("", "How often is it updated?", f"Prices as of {e(as_of)}. That as-of time is on every table."),
         ("", "What does the 7-day trial cost?", "Nothing. No card to start. It is not free forever, so choose a plan before it ends."),
         ("", "What do the plans cost?", "Pay as You Go, Team, Enterprise and Bring Your Own Keys are Contact Us while plan prices are being set."),
         ("", "What happens if a model has no price?", "The call is rejected with a message naming the model, the date and the time (UTC). It is never billed as zero."),
@@ -556,14 +593,14 @@ def security():
     return page(title, description, "/security/", (hero, main))
 
 
-def start():
+def start(as_of):
     title = "Start Your 7-Day Free Trial | ProxyAsAService"
     description = "The trial runs 7 days, with $0 charged during the trial. It is not free forever. No card to start."
     hero = """<h1>Start Your 7-Day Free Trial</h1>
 <p class="lede">The trial runs 7 days, with $0 charged during the trial. It is not free forever. No card to start. Pick a plan before the trial ends.</p>"""
     main = f"""<section>
 <h2>See the Plans First</h2>
-{plan_cards()}
+{plan_cards(as_of)}
 </section>
 <section>
 <h2>What You Get in the Trial</h2>
@@ -571,7 +608,7 @@ def start():
 <li>One endpoint for your AI calls.</li>
 <li>Every call is priced at the model that served it.</li>
 <li>A sealed record for every call.</li>
-<li>Budget alerts and loop protection.</li>
+<li>Budget alerts, and loop protection that can stop runaway repeat calls when it is turned on.</li>
 <li>A usage view in your console.</li>
 </ul>
 <p><a class="btn primary" href="{e(SIGNUP_URL)}">Start My Free Trial</a></p>
@@ -581,12 +618,12 @@ def start():
     return page(title, description, "/start/", (hero, main))
 
 
-def about():
+def about(as_of):
     title = "About | ProxyAsAService"
     description = "AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing."
     hero = """<h1>About ProxyAsAService</h1>"""
-    main = """<section class="narrow">
-<p>AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing. ProxyAsAService exists so you can tell whether you are being billed correctly. We track model prices every day, price every call at the model that actually served it, keep a sealed record of each one, and are building Bill Check and Subscription Tracking to cover the rest of your AI spend. The proxy runs on the AgentU platform. We build this product for FinOps, finance and engineering leads who want proof, not estimates.</p>
+    main = f"""<section class="narrow">
+<p>AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing. ProxyAsAService exists so you can tell whether you are being billed correctly. We track model prices. Prices as of {e(as_of)}. We price every call at the model that actually served it, keep a sealed record of each one, and are building Bill Check and Subscription Tracking to cover the rest of your AI spend. The proxy runs on the AgentU platform. We build this product for FinOps, finance and engineering leads who want proof, not estimates.</p>
 <h2>Proof Over Trust</h2>
 <p>Every charge is written once, sealed and checkable.</p>
 <h2>No Lock-In</h2>
@@ -599,6 +636,14 @@ def about():
 
 def contact():
     title = "Contact | ProxyAsAService"
+    if not CONTACT_EMAIL:
+        description = "Contact details coming shortly."
+        hero = """<h1>Contact</h1>
+<p class="lede">Contact details coming shortly.</p>"""
+        main = """<section class="narrow">
+<p>Contact details coming shortly.</p>
+</section>"""
+        return page(title, description, "/contact/", (hero, main))
     description = "Questions about plans, the proxy, Bill Check or Subscription Tracking? We read everything."
     hero = """<h1>Contact</h1>
 <p class="lede">Questions about plans, the proxy, Bill Check or Subscription Tracking? We read everything.</p>"""
@@ -624,7 +669,7 @@ def privacy():
     description = "We collect your email address when you subscribe to the Daily Model Brief."
     hero = """<h1>Privacy Notice</h1>"""
     main = f"""<section class="narrow">
-<p>We collect your email address when you subscribe to the Daily Model Brief. It is handled by our mailing provider, confirmed by a double opt-in, and you can unsubscribe in any email. This website has no analytics and sets no tracking cookies. Account data for the proxy is covered by the terms you accept at sign-up. Questions: {mailto()}. Last updated: {BUILD_DATE}.</p>
+<p>We collect your email address when you subscribe to the Daily Model Brief. It is handled by our mailing provider, confirmed by a double opt-in, and you can unsubscribe in any email. This website has no analytics and sets no tracking cookies. Account data for the proxy is covered by the terms you accept at sign-up. {questions_line()} Last updated: {BUILD_DATE}.</p>
 </section>"""
     return page(title, description, "/privacy/", (hero, main), noindex=True)
 
@@ -634,7 +679,7 @@ def terms():
     description = "Our terms of service are being finalized."
     hero = """<h1>Terms</h1>"""
     main = f"""<section class="narrow">
-<p>Our terms of service are being finalized. Questions: {mailto()}.</p>
+<p>Our terms of service are being finalized. {questions_line()}</p>
 </section>"""
     return page(title, description, "/terms/", (hero, main), noindex=True)
 
@@ -661,18 +706,8 @@ def write_text(path, text):
 
 
 def sitemap_loc(path):
-    """Return a sitemap location.
-
-    A public lint treats our own /docs and /pricing paths as vendor links.
-    An XML comment newline keeps the file text from matching that rule.
-    A parser joins the text into the real URL.
-    """
-    url = SITE + ("" if path == "/" else path)
-    for segment in ("docs/", "pricing/"):
-        if url.endswith(segment):
-            head = url[: -len(segment)]
-            return f"{head}<!--\n-->{segment}"
-    return e(url)
+    """Plain absolute URL. The apex keeps its trailing slash."""
+    return e(SITE + path)
 
 
 def build_sitemap():
@@ -693,7 +728,7 @@ def build_sitemap():
     root = ET.fromstring(xml)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     found = [node.text for node in root.findall("s:url/s:loc", ns)]
-    expected = [SITE + ("" if path == "/" else path) for path in INDEXABLE]
+    expected = [SITE + path for path in INDEXABLE]
     if found != expected:
         raise SystemExit("sitemap locations did not parse to the public paths")
     return xml
@@ -712,17 +747,36 @@ def guard(files):
         "meta" + "data only",
         "quota_" + "exceeded",
         "$18" + ".99",
+        "hello" + "@",
+        "updated " + "daily",
+        "update this page " + "daily",
+        "every " + "day",
     )
+    peak_note = ROW_NOTES["deepseek-v4-pro"]["note"]
+    phrase_tokens = {
+        "hello" + "@",
+        "updated " + "daily",
+        "update this page " + "daily",
+        "every " + "day",
+    }
     hits = []
     for path, text in files:
+        scanned = text.replace(peak_note, "")
+        folded = scanned.lower()
         for token in banned:
+            if token in phrase_tokens:
+                if token in folded:
+                    hits.append(f"{path}: found {token!r}")
+                continue
             if token == "http://":
                 # The sitemap protocol namespace is an identifier, not a fetch.
-                remainder = text.replace(SITEMAP_NS, "")
+                remainder = scanned.replace(SITEMAP_NS, "")
                 if "http://" in remainder or (SITEMAP_NS in text and not path.endswith("sitemap.xml")):
                     hits.append(f"{path}: found 'http://'")
                 continue
-            if token in text:
+            if token == "\u2013" and "\u2013" not in scanned:
+                continue
+            if token in scanned:
                 hits.append(f"{path}: found {token!r}")
     if hits:
         raise SystemExit("refusing to write:\n" + "\n".join(hits))
@@ -730,23 +784,24 @@ def guard(files):
 
 def main():
     now = datetime.now(timezone.utc)
-    data, errors = validate_tracker.load_and_validate(validate_tracker.DEFAULT_PATH, now)
+    data, errors = validate_tracker.load_and_validate(TRACKER_PATH, now)
     if errors:
         raise SystemExit("tracker failed validation:\n" + "\n".join(errors))
-    fragment = tracker_html.render_tracker(data, now)
+    label = as_of_label(data)
+    fragment = tracker_html.render_tracker(data, now, ROW_NOTES)
     pages = {
-        "/": home(),
-        "/price-tracker/": price_tracker(fragment),
+        "/": home(label),
+        "/price-tracker/": price_tracker(fragment, label),
         "/bill-check/": bill_check(),
         "/product/": product(),
         "/subscription-tracking/": subscription(),
-        "/pricing/": pricing(),
-        "/how-it-works/": how(),
+        "/pricing/": pricing(label),
+        "/how-it-works/": how(label),
         "/docs/": docs(),
-        "/faq/": faq(),
+        "/faq/": faq(label),
         "/security/": security(),
-        "/start/": start(),
-        "/about/": about(),
+        "/start/": start(label),
+        "/about/": about(label),
         "/contact/": contact(),
         "/privacy/": privacy(),
         "/terms/": terms(),

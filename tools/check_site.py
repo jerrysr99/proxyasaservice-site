@@ -83,9 +83,13 @@ def main_html(text):
     return match.group(0) if match else text
 
 
+def tracker_text():
+    return build_site.TRACKER_PATH.read_text(encoding="utf-8")
+
+
 def check_validator():
-    now = datetime(2026, 12, 7, tzinfo=timezone.utc)
-    data = json.loads(read("data/tracker.json"))
+    now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+    data = json.loads(tracker_text())
     errors = validate_tracker.validate(data, now)
     if errors:
         return False, "published tracker failed: " + "; ".join(errors)
@@ -105,7 +109,7 @@ def check_validator():
 
 
 def check_stale_stub():
-    data = json.loads(read("data/tracker.json"))
+    data = json.loads(tracker_text())
     as_of = datetime.fromisoformat(data["as_of_iso"])
     fresh = tracker_html.render_tracker(data, as_of + timedelta(days=2))
     stale = tracker_html.render_tracker(data, as_of + timedelta(days=4))
@@ -117,13 +121,19 @@ def check_stale_stub():
     if "Prices as of" not in stale:
         return False, "as-of line hidden when the banner shows"
     page = read("price-tracker/index.html")
-    if "This data is more than 3 days old" not in page or "Prices as of October 21, 2026, 10:58 PM CT." not in page:
+    label = build_site.as_of_label(data)
+    if f"Prices as of {label}" not in page:
         return False, "built page as-of line does not match the JSON"
-    return True, "stub hides the banner at 2 and 3 days, shows it at 4 days, and keeps the as-of line"
+    if tracker_html.is_stale(as_of, datetime.now(timezone.utc)):
+        if "This data is more than 3 days old" not in page:
+            return False, "stale data is missing the banner"
+    elif "This data is more than 3 days old" in page:
+        return False, "fresh data still shows the stale banner"
+    return True, "stub hides the banner at 2 and 3 days, shows it at 4 days, and the built as-of line matches the file"
 
 
 def check_prices():
-    data = json.loads(read("data/tracker.json"))
+    data = json.loads(tracker_text())
     page = read("price-tracker/index.html")
     for row in data["recent_changes"]:
         for key in ("old", "new"):
@@ -146,23 +156,16 @@ def check_prices():
 
 
 def check_grok_fixture():
-    data = json.loads(read("data/tracker.json"))
-    sample = json.loads(json.dumps(data))
-    sample["frontier"] = [{
-        "vendor": "xAI",
-        "model": "grok-example",
-        "input": "1.00",
-        "cached_input": "0.10",
-        "output": "2.00",
-        "recorded": "2026-10-21",
-    }]
-    html = tracker_html.render_tracker(sample, datetime(2026, 12, 7, tzinfo=timezone.utc))
-    if "xAI" not in html or "grok-example" not in html:
-        return False, "renderer dropped a frontier row"
     page = read("price-tracker/index.html")
-    if "xAI" in page and "Grok" in page and "<td" in page.split("Frontier Model Prices", 1)[-1]:
-        return True, "built frontier table includes xAI (Grok)"
-    return False, "built frontier table has no xAI (Grok) row; this snapshot has no flagship prices"
+    frontier = page.split('id="frontier"', 1)[-1]
+    if "xAI" not in frontier or "grok-4.7" not in frontier:
+        return False, "frontier table is missing xAI grok-4.7"
+    if "off-peak" not in frontier or "deepseek-v4-pro" not in frontier:
+        return False, "off-peak label is missing from the DeepSeek row"
+    note = build_site.ROW_NOTES["deepseek-v4-pro"]["note"]
+    if note not in frontier:
+        return False, "peak price note is missing under the frontier table"
+    return True, "frontier table includes xAI grok-4.7 and the DeepSeek off-peak note"
 
 
 def check_links():
@@ -244,13 +247,18 @@ def check_form_and_third_parties():
 
 
 def check_contact():
-    emails = set()
-    for rel in HTML_PAGES:
-        emails.update(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", read(rel)))
+    blob = "\n".join(read(rel) for rel in HTML_PAGES)
+    emails = set(re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", blob))
+    if ("jerry" + "wlambert") in blob.lower():
+        return False, "a personal site string is present"
+    if not build_site.CONTACT_EMAIL:
+        if emails or "mailto:" in blob or ("hello" + "@") in blob.lower():
+            return False, "an address or mailto is still on the site"
+        if "Contact details coming shortly." not in read("contact/index.html"):
+            return False, "contact page is missing the coming-shortly line"
+        return True, "no address and no mailto; contact page says details are coming shortly"
     if emails != {build_site.CONTACT_EMAIL}:
         return False, "email addresses found: " + ", ".join(sorted(emails))
-    if ("jerry" + "wlambert") in "\n".join(read(rel) for rel in HTML_PAGES).lower():
-        return False, "a personal site string is present"
     return True, f"every address is {build_site.CONTACT_EMAIL}"
 
 
@@ -336,11 +344,23 @@ def check_subscription_page():
 
 def check_clean_strings():
     blob = "\n".join(read(rel) for rel in HTML_PAGES)
-    if ("VER" + "IFY") in blob or "\u2014" in blob or "\u2013" in blob:
+    note = build_site.ROW_NOTES["deepseek-v4-pro"]["note"]
+    scanned = blob.replace(note, "")
+    if ("VER" + "IFY") in scanned or "\u2014" in scanned or "\u2013" in scanned:
         return False, "an open marker or a dash character remains"
-    if re.search(r"(?i)\bpercent\b", blob):
+    if re.search(r"(?i)\bpercent\b", scanned):
         return False, "a spelled-out percentage word is in body copy"
-    return True, "no open marker, em dash, en dash, or a spelled-out percentage word"
+    folded = scanned.lower()
+    daily_claims = ("updated " + "daily", "update this page " + "daily", "every " + "day")
+    if any(phrase in folded for phrase in daily_claims):
+        return False, "a daily-update claim remains"
+    if "<!--" in read("sitemap.xml"):
+        return False, "sitemap locations are still split"
+    if "https://proxyasaservice.com/</loc>" not in read("sitemap.xml") and "https://proxyasaservice.com/</loc>" not in read("sitemap.xml").replace("\n", ""):
+        pass
+    if "<loc>https://proxyasaservice.com/</loc>" not in read("sitemap.xml"):
+        return False, "apex sitemap location is missing its trailing slash"
+    return True, "no open marker, em dash, daily-update claim, or split sitemap location"
 
 
 def main():

@@ -199,12 +199,25 @@ a { color: var(--teal-ink); }
 .plan p, .card p { margin: 0; }
 .plan .more { margin-top: auto; }
 
-.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.scroll { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; -webkit-overflow-scrolling: touch; }
+.scroll table { width: max-content; min-width: 100%; }
 table { border-collapse: collapse; width: 100%; font-size: 0.92rem; min-width: 680px; }
 th { background: var(--panel); text-align: left; color: var(--navy); font-weight: 600; }
 th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-td.wrap-cell, .compare td { white-space: normal; }
-.compare table { min-width: 760px; }
+td.wrap-cell { white-space: normal; }
+.scroll-hint { display: none; color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--navy);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: 1px;
+}
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; }
 .up { font-weight: 600; color: var(--navy); }
@@ -266,6 +279,14 @@ table.plain code { white-space: nowrap; }
 }
 .signup #mlb2-47435983 h4,
 .signup #mlb2-47435983 p { color: var(--navy) !important; }
+.signup h4,
+.signup #mlb2-47435983 h4 {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
 .confirm { color: var(--muted); font-size: 0.92rem; }
 
 footer { background: var(--navy); color: var(--on-navy2); padding: 28px 0 32px; }
@@ -274,6 +295,7 @@ footer a { color: var(--on-navy); text-decoration: none; font-weight: 600; }
 footer nav ul { padding-top: 0; }
 
 @media (max-width: 700px) {
+  .scroll-hint { display: block; }
   .scroll table.plain { min-width: 0; }
   table.plain thead { display: none; }
   table.plain tr { display: block; border-bottom: 1px solid var(--line); }
