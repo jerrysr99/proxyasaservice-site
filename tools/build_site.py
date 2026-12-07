@@ -471,7 +471,8 @@ def how(as_of):
 <p class="lede">Watch the prices, price every call, check a bill, and see subscriptions beside API spend.</p>"""
     main = f"""<ol class="steps">
 <li><h3>Watch the Prices (Free)</h3>
-<p>We record AI model prices from public vendor listings. Prices as of {e(as_of)}. You read the tracker or get the Daily Model Brief.</p>
+<p>We record AI model prices from public vendor listings. You read the tracker or get the Daily Model Brief.</p>
+<p>Prices as of {e(as_of)}.</p>
 <p><a href="/price-tracker/">Open the Price Tracker</a></p></li>
 <li><h3>Price Every Call (Proxy)</h3>
 <p>Sign up for the trial. Point your tools at the proxy. Each call is priced at the model served, recorded in a sealed record, and shown in your usage view. Budgets alert by default, and loop protection can stop runaway repeat calls when it is turned on.</p>
@@ -612,7 +613,8 @@ def about(as_of):
     description = "AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing."
     hero = """<h1>About ProxyAsAService</h1>"""
     main = f"""<section class="narrow">
-<p>AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing. ProxyAsAService exists so you can tell whether you are being billed correctly. We track model prices. Prices as of {e(as_of)}. We price every call at the model that actually served it, keep a sealed record of each one, and are building Bill Check and Subscription Tracking to cover the rest of your AI spend. The proxy runs on the AgentU platform. We build this product for FinOps, finance and engineering leads who want proof, not estimates.</p>
+<p>AI is billed in tokens, cached tokens, tool fees and discounts, and prices keep changing. ProxyAsAService exists so you can tell whether you are being billed correctly. We track model prices, price every call at the model that actually served it, keep a sealed record of each one, and are building Bill Check and Subscription Tracking to cover the rest of your AI spend. The proxy runs on the AgentU platform. We build this product for FinOps, finance and engineering leads who want proof, not estimates.</p>
+<p>Prices as of {e(as_of)}.</p>
 <h2>Proof Over Trust</h2>
 <p>Every charge is written once, sealed and checkable.</p>
 <h2>No Lock-In</h2>
