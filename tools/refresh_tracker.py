@@ -136,6 +136,27 @@ def check_bands(data):
     return errors
 
 
+def check_publication(data):
+    """Reject a file when any row is marked unconfirmed or withheld. Absent fields pass."""
+    errors = []
+    if not isinstance(data, dict):
+        return errors
+    for label in ("recent_changes", "newly_tracked", "frontier"):
+        rows = data.get(label)
+        if not isinstance(rows, list):
+            continue
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict):
+                continue
+            where = f"{label}[{index}]"
+            if "confirmed" in row and row["confirmed"] is False:
+                errors.append(f"{where}: confirmed is false")
+            status = row.get("status")
+            if isinstance(status, str) and status.lower() in ("unconfirmed", "withheld"):
+                errors.append(f"{where}: status is {status.lower()}")
+    return errors
+
+
 def has_grok(data):
     rows = data.get("frontier")
     if not isinstance(rows, list):
@@ -162,6 +183,7 @@ def problems(raw, current, expect_md5, now):
         return errors
     errors.extend(validate_tracker.validate(data, now))
     errors.extend(check_bands(data))
+    errors.extend(check_publication(data))
     _scan_strings(data, "", errors)
     if not has_grok(data):
         errors.append("frontier has no xAI grok row")

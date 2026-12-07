@@ -15,7 +15,7 @@ import refresh_tracker
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL = refresh_tracker.TRACKER_PATH
-REAL_MD5 = "a236d9551d113be5a3b9a613ff18ac0c"
+REAL_MD5 = "0fb87bc67e6a1bb49ff22cca398b1aaa"
 
 
 def load_real():
@@ -115,6 +115,32 @@ class RefreshTests(unittest.TestCase):
         data = newer(load_real())
         data["recent_changes"][0]["band"] = "peak"
         errors = [item for item in self.check(data) if "band" in item]
+        self.assertEqual(errors, [])
+
+    def test_confirmed_false_rejected(self):
+        data = newer(load_real())
+        data["frontier"][0]["confirmed"] = False
+        errors = self.check(data)
+        self.assertTrue(any("confirmed is false" in item for item in errors))
+
+    def test_status_withheld_rejected(self):
+        data = newer(load_real())
+        data["newly_tracked"][0]["status"] = "withheld"
+        errors = self.check(data)
+        self.assertTrue(any("status is withheld" in item for item in errors))
+
+    def test_status_unconfirmed_rejected(self):
+        data = newer(load_real())
+        data["recent_changes"][0]["status"] = "Unconfirmed"
+        errors = self.check(data)
+        self.assertTrue(any("status is unconfirmed" in item for item in errors))
+
+    def test_absent_confirmed_status_ok(self):
+        data = newer(load_real())
+        for row in data["frontier"] + data["newly_tracked"] + data["recent_changes"]:
+            self.assertNotIn("confirmed", row)
+            self.assertNotIn("status", row)
+        errors = [item for item in self.check(data) if "confirmed is false" in item or "status is " in item]
         self.assertEqual(errors, [])
 
     def test_pass(self):

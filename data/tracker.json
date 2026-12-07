@@ -1,14 +1,78 @@
 {
-  "as_of_iso": "2026-12-07T11:13:59-06:00",
+  "as_of_iso": "2026-12-07T11:28:52-06:00",
   "tz": "America/Chicago",
   "recent_changes": [
+    {
+      "vendor": "Google",
+      "model": "gemini-4-argon",
+      "token_type": "Input",
+      "old": "2.00",
+      "new": "4.00",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-argon",
+      "token_type": "Cached input",
+      "old": "0.10",
+      "new": "0.20",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-argon",
+      "token_type": "Cache write",
+      "old": "2.00",
+      "new": "4.00",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-argon",
+      "token_type": "Output",
+      "old": "10.00",
+      "new": "20.00",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "token_type": "Input",
+      "old": "2.00",
+      "new": "4.00",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "token_type": "Cached input",
+      "old": "0.10",
+      "new": "0.20",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "token_type": "Cache write",
+      "old": "2.00",
+      "new": "4.00",
+      "effective": "2026-12-01"
+    },
+    {
+      "vendor": "Google",
+      "model": "gemini-4-carbon",
+      "token_type": "Output",
+      "old": "10.00",
+      "new": "20.00",
+      "effective": "2026-12-01"
+    },
     {
       "vendor": "OpenAI",
       "model": "gpt-5.6-sol",
       "token_type": "Input",
       "old": "4.00",
       "new": "5.00",
-      "effective": "2026-12-05"
+      "effective": "2026-12-01"
     },
     {
       "vendor": "OpenAI",
@@ -16,7 +80,7 @@
       "token_type": "Cached input",
       "old": "0.40",
       "new": "0.50",
-      "effective": "2026-12-05"
+      "effective": "2026-12-01"
     },
     {
       "vendor": "OpenAI",
@@ -24,7 +88,7 @@
       "token_type": "Cache write",
       "old": "5.00",
       "new": "6.25",
-      "effective": "2026-12-05"
+      "effective": "2026-12-01"
     },
     {
       "vendor": "OpenAI",
@@ -32,71 +96,7 @@
       "token_type": "Output",
       "old": "20.00",
       "new": "30.00",
-      "effective": "2026-12-05"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Input",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Cached input",
-      "old": "0.10",
-      "new": "0.20",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Cache write",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Output",
-      "old": "10.00",
-      "new": "20.00",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Input",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Cached input",
-      "old": "0.10",
-      "new": "0.20",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Cache write",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-11-30"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Output",
-      "old": "10.00",
-      "new": "20.00",
-      "effective": "2026-11-30"
+      "effective": "2026-12-01"
     }
   ],
   "newly_tracked": [
@@ -260,7 +260,7 @@
       "input": "4.00",
       "cached_input": "0.20",
       "output": "20.00",
-      "recorded": "2026-11-30"
+      "recorded": "2026-12-01"
     },
     {
       "vendor": "DeepSeek",
