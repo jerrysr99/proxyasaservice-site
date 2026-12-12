@@ -88,7 +88,7 @@ def tracker_text():
 
 
 def check_validator():
-    now = datetime(2026, 12, 8, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
     data = json.loads(tracker_text())
     errors = validate_tracker.validate(data, now)
     if errors:
@@ -104,7 +104,8 @@ def check_validator():
     boom(lambda d: d.pop("frontier"), "missing field")
     boom(lambda d: d["recent_changes"][0].__setitem__("old", "-1.00"), "negative price")
     boom(lambda d: d["recent_changes"][0].__setitem__("new", d["recent_changes"][0]["old"]), "0% row")
-    boom(lambda d: d.__setitem__("as_of_iso", "2026-12-08T00:00:00-06:00"), "future as_of")
+    future_as_of = (now + timedelta(hours=6)).replace(microsecond=0).isoformat()
+    boom(lambda d: d.__setitem__("as_of_iso", future_as_of), "future as_of")
     return True, "missing field, negative price, 0% row and future as_of all fail; published file passes"
 
 
