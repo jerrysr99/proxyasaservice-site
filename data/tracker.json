@@ -1,5 +1,5 @@
 {
-  "as_of_iso": "2026-12-07T11:28:52-06:00",
+  "as_of_iso": "2026-12-12T10:11:35-06:00",
   "tz": "America/Chicago",
   "recent_changes": [
     {
@@ -147,86 +147,6 @@
       "cached_input": "0.075",
       "output": "1.25",
       "recorded": "2026-11-28"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-6-astra-healthcare",
-      "input": "10.00",
-      "cached_input": "1.00",
-      "output": "50.00",
-      "recorded": "2026-11-25"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-sol-healthcare",
-      "input": "2.00",
-      "cached_input": "0.10",
-      "output": "10.00",
-      "recorded": "2026-11-25"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-6.2-astra-healthcare",
-      "input": "8.00",
-      "cached_input": "0.40",
-      "output": "40.00",
-      "recorded": "2026-11-25"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-6.2-sol-healthcare",
-      "input": "2.00",
-      "cached_input": "0.10",
-      "output": "10.00",
-      "recorded": "2026-11-25"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-2.5-flash-lite",
-      "input": "0.10",
-      "cached_input": "0.01",
-      "output": "0.40",
-      "recorded": "2026-11-23"
-    },
-    {
-      "vendor": "Meta",
-      "model": "muse-spark-1.1",
-      "input": "1.25",
-      "cached_input": "0.15",
-      "output": "4.25",
-      "recorded": "2026-11-23"
-    },
-    {
-      "vendor": "Meta",
-      "model": "muse-spark-1.2",
-      "input": "1.25",
-      "cached_input": "0.15",
-      "output": "4.25",
-      "recorded": "2026-11-23"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.1",
-      "input": "1.25",
-      "cached_input": "0.125",
-      "output": "10.00",
-      "recorded": "2026-11-23"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.2",
-      "input": "1.75",
-      "cached_input": "0.175",
-      "output": "14.00",
-      "recorded": "2026-11-23"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.3-codex",
-      "input": "1.75",
-      "cached_input": "0.175",
-      "output": "14.00",
-      "recorded": "2026-11-23"
     }
   ],
   "frontier": [
