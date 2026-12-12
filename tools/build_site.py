@@ -134,7 +134,7 @@ def header(current):
 <div class="wrap bar">
 <a class="logo" href="/"><span class="mark" aria-hidden="true">P</span>ProxyAsAService</a>
 <div class="actions">
-<a class="btn ghost" href="{subscribe}">Subscribe</a>
+<a class="quiet" href="{subscribe}">Subscribe</a>
 <a class="btn primary" href="/start/">Start Free Trial</a>
 </div>
 <details class="mob">
@@ -163,36 +163,46 @@ def form_block():
 
 
 def plan_cards(as_of):
-    free = f"""<article class="plan">
+    free = f"""<li class="plan">
 <h3>Free Price Tracker</h3>
+<div>
 <p class="price">Free</p>
 <p>Price changes and newly tracked models. Prices as of {e(as_of)}.</p>
 <p class="more"><a href="/price-tracker/">Open the Tracker</a></p>
-</article>"""
-    payg = """<article class="plan">
+</div>
+</li>"""
+    payg = """<li class="plan">
 <h3>Pay as You Go</h3>
+<div>
 <p class="price">Contact Us</p>
 <p>Pay for the spend you route. Nothing up front.</p>
-</article>"""
-    team = f"""<article class="plan">
+</div>
+</li>"""
+    team = f"""<li class="plan">
 <h3>Team</h3>
+<div>
 <p class="price">Contact Us</p>
 <p>A monthly allowance for a team. Token pools and Subscription Tracking are planned. {coming()}</p>
-</article>"""
-    enterprise = f"""<article class="plan">
+</div>
+</li>"""
+    enterprise = f"""<li class="plan">
 <h3>Enterprise</h3>
+<div>
 <p class="price">Contact Us</p>
 <p>A committed spend with your own terms. Subscription Tracking is planned for Team and Enterprise. {coming()}</p>
-</article>"""
-    byok = """<article class="plan">
+</div>
+</li>"""
+    byok = """<li class="plan">
 <h3>Bring Your Own Keys</h3>
+<div>
 <p class="price">Contact Us</p>
 <p>Use your own vendor keys. Priced per user for management.</p>
-</article>"""
+</div>
+</li>"""
     notes = f"""<p>Prices for Pay as You Go, Team and Enterprise are being set. Contact us for terms today.</p>
 <p>Bill Check pricing: to be announced.</p>
 <p>Subscription Tracking: Team and Enterprise, {coming()}</p>"""
-    return f'<div class="plans">{free}{payg}{team}{enterprise}{byok}</div>{notes}'
+    return f'<ul class="index-list plans">{free}{payg}{team}{enterprise}{byok}</ul>{notes}'
 
 
 def page(title, description, path, body, form=False, noindex=False, hero="page"):
@@ -251,31 +261,31 @@ def home(as_of):
 </div>"""
     main = f"""<section>
 <h2>Three Ways We Keep Your AI Bill Honest</h2>
-<div class="cards">
-<article class="card"><h3>Track the Prices (Free)</h3>
-<p>See recent AI model price changes and newly tracked models. Prices as of {e(as_of)}. No sign-up needed to read it.</p>
-<p><a href="/price-tracker/">Open the Tracker</a></p></article>
-<article class="card"><h3>Check the Bill {coming()}</h3>
-<p>Send us a vendor invoice. We check every line against the price in force on the day.</p>
-<p><a href="/bill-check/">Read About Bill Check</a></p></article>
-<article class="card"><h3>Bill It Right at the Source</h3>
-<p>Route calls through our proxy and every call is priced at the model actually served, with a sealed record you can audit.</p>
-<p><a href="/product/">See the Proxy</a></p></article>
-</div>
+<ol class="rows">
+<li><div class="row-main"><h3>Track the Prices (Free)</h3>
+<div class="row-copy"><p>See recent AI model price changes and newly tracked models. Prices as of {e(as_of)}. No sign-up needed to read it.</p>
+<p><a href="/price-tracker/">Open the Tracker</a></p></div></div></li>
+<li><div class="row-main"><h3>Check the Bill {coming()}</h3>
+<div class="row-copy"><p>Send us a vendor invoice. We check every line against the price in force on the day.</p>
+<p><a href="/bill-check/">Read About Bill Check</a></p></div></div></li>
+<li><div class="row-main"><h3>Bill It Right at the Source</h3>
+<div class="row-copy"><p>Route calls through our proxy and every call is priced at the model actually served, with a sealed record you can audit.</p>
+<p><a href="/product/">See the Proxy</a></p></div></div></li>
+</ol>
 </section>
 <section id="model-routing">
 <h2>Model Routing</h2>
-<div class="cards">
-<article class="card"><h3>Name the Model, or Send auto</h3><p>Calls go to the model you choose. Send auto and the proxy picks the lowest-cost eligible model.</p></article>
-<article class="card"><h3>Only Eligible Models Are Used</h3><p>Before routing picks, models that are inactive, have no key or have no active price are left out.</p></article>
-<article class="card"><h3>Priced by the Model Served</h3><p>Whichever model answers, the call is priced at that model, with a sealed record you can audit.</p></article>
-</div>
+<ol class="rows">
+<li><div class="row-main"><h3>Name the Model, or Send auto</h3><div class="row-copy"><p>Calls go to the model you choose. Send auto and the proxy picks the lowest-cost eligible model.</p></div></div></li>
+<li><div class="row-main"><h3>Only Eligible Models Are Used</h3><div class="row-copy"><p>Before routing picks, models that are inactive, have no key or have no active price are left out.</p></div></div></li>
+<li><div class="row-main"><h3>Priced by the Model Served</h3><div class="row-copy"><p>Whichever model answers, the call is priced at that model, with a sealed record you can audit.</p></div></div></li>
+</ol>
 <p><a href="/product/#model-routing">See How Model Routing Works</a></p>
 </section>
 <section>
 <h2>Why Choose Us</h2>
 <div class="compare"><table>
-<thead><tr><th scope="col">They Do This</th><th scope="col">We Do More</th><th scope="col">Check It Yourself</th></tr></thead>
+<thead><tr><th scope="col">They Do This</th><th class="more-col" scope="col">We Do More</th><th scope="col">Check It Yourself</th></tr></thead>
 <tbody>
 <tr><td>Most usage dashboards report what was consumed.</td><td class="more-col">We price every call at the rate in force for the model that actually served it, and keep a sealed record of each one.</td><td>Make a call in the trial, then open its record: the model served and the rate are on it.</td></tr>
 <tr><td>Many tools estimate a cost when a model has no known price.</td><td class="more-col">A call to a model with no price is rejected with a clear message, never billed as zero and never guessed.</td><td>Call an unpriced model id. The reply names the model, the date and the time (UTC).</td></tr>
@@ -283,32 +293,32 @@ def home(as_of):
 <tr><td>API spend and flat-fee subscriptions are often tracked in different places.</td><td class="more-col">Subscription Tracking will show them together. Planned for Team and Enterprise. {coming()}</td><td>Not available yet. Join the list on the <a href="/subscription-tracking/">Subscription Tracking page</a>.</td></tr>
 </tbody></table></div>
 </section>
-<section class="cta" id="subscribe">
+<section class="rule-band" id="subscribe">
 <h2>Get the Daily Model Brief Free</h2>
 <p>Price changes, new models and billing changes, every morning. Free. Unsubscribe any time.</p>
 {form_block()}
 </section>
 <section>
 <h2>What the Proxy Does Today</h2>
-<div class="cards">
-<article class="card"><h3>Prices Every Call by Model Served</h3><p>The price matches the model that answered.</p></article>
-<article class="card"><h3>Rejects Unpriced Models</h3><p>A model with no price is refused, never billed as zero.</p></article>
-<article class="card"><h3>Budgets and Loop Protection</h3><p>Budgets alert by default, with blocking as an option. Loop protection can stop runaway repeat calls when it is turned on.</p></article>
-<article class="card"><h3>Sealed Record for Every Call</h3><p>Each call keeps a record you can check later.</p></article>
-</div>
+<ul class="ledger">
+<li><h3>Prices Every Call by Model Served</h3><p>The price matches the model that answered.</p></li>
+<li><h3>Rejects Unpriced Models</h3><p>A model with no price is refused, never billed as zero.</p></li>
+<li><h3>Budgets and Loop Protection</h3><p>Budgets alert by default, with blocking as an option. Loop protection can stop runaway repeat calls when it is turned on.</p></li>
+<li><h3>Sealed Record for Every Call</h3><p>Each call keeps a record you can check later.</p></li>
+</ul>
 <p><a href="/product/">See the Proxy</a></p>
 </section>
 <section>
 <h2>Coming Soon</h2>
-<p class="pills">
-<a class="pill" href="/product/#coming-soon">Token Pools with Approval Requests</a>
-<a class="pill" href="/subscription-tracking/">Subscription Tracking</a>
-<a class="pill" href="/bill-check/">Bill Check</a>
-<a class="pill" href="/pricing/">Plan Billing</a>
-<a class="pill" href="/product/#coming-soon">Optional FOCUS Export</a>
+<p class="soon-line">
+<a href="/product/#coming-soon">Token Pools with Approval Requests</a>
+<a href="/subscription-tracking/">Subscription Tracking</a>
+<a href="/bill-check/">Bill Check</a>
+<a href="/pricing/">Plan Billing</a>
+<a href="/product/#coming-soon">Optional FOCUS Export</a>
 </p>
 </section>
-<section class="band">
+<section class="rule-band band">
 <h2>Start Your 7-Day Free Trial</h2>
 <p>Not free forever. No card to start.</p>
 <p><a class="btn primary" href="/start/">Start Your 7-Day Free Trial</a></p>
@@ -377,7 +387,7 @@ def product():
         ("7-Day Free Trial", "Not free forever. No card to start."),
     ]
     card_html = "".join(
-        f'<article class="card"><h3>{e(name)}</h3><p>{e(text)}</p></article>' for name, text in cards
+        f'<li><h3>{e(name)}</h3><div><p>{e(text)}</p></div></li>' for name, text in cards
     )
     main = f"""<section id="how-it-works">
 <span id="model-routing" class="anchor"></span>
@@ -480,24 +490,24 @@ def product():
 </section>
 <section id="available-today">
 <h2>Available Today</h2>
-<div class="cards">{card_html}</div>
+<ul class="index-list">{card_html}</ul>
 </section>
 <section id="coming-soon">
 <h2>Coming Soon</h2>
-<div class="cards">
-<article class="card"><h3>Token Pools with Approval Requests {coming()}</h3>
-<p>Your team draws from one pool. When it runs low, members ask an approver for more. No fixed per-task limits.</p></article>
-<article class="card"><h3>Subscription Tracking {coming()}</h3>
-<p>Planned for Team and Enterprise accounts. <a href="/subscription-tracking/">See Subscription Tracking</a>.</p></article>
-<article class="card"><h3>Plan Billing {coming()}</h3>
-<p>Pay as You Go, Team, Enterprise and Bring Your Own Keys plans. <a href="/pricing/">See Pricing</a>.</p></article>
-<article class="card"><h3>Optional FOCUS Export {coming()}</h3>
-<p>Export your billing records in the FOCUS 1.5 format if your finance tools use it. It is an output format only.</p></article>
-<article class="card"><h3>Bill Check {coming()}</h3>
-<p><a href="/bill-check/">See Bill Check</a>.</p></article>
-</div>
+<ul class="index-list">
+<li><h3>Token Pools with Approval Requests {coming()}</h3>
+<div><p>Your team draws from one pool. When it runs low, members ask an approver for more. No fixed per-task limits.</p></div></li>
+<li><h3>Subscription Tracking {coming()}</h3>
+<div><p>Planned for Team and Enterprise accounts. <a href="/subscription-tracking/">See Subscription Tracking</a>.</p></div></li>
+<li><h3>Plan Billing {coming()}</h3>
+<div><p>Pay as You Go, Team, Enterprise and Bring Your Own Keys plans. <a href="/pricing/">See Pricing</a>.</p></div></li>
+<li><h3>Optional FOCUS Export {coming()}</h3>
+<div><p>Export your billing records in the FOCUS 1.5 format if your finance tools use it. It is an output format only.</p></div></li>
+<li><h3>Bill Check {coming()}</h3>
+<div><p><a href="/bill-check/">See Bill Check</a>.</p></div></li>
+</ul>
 </section>
-<section class="band">
+<section class="rule-band band">
 <h2>Start Your 7-Day Free Trial</h2>
 <p><a class="btn primary" href="/start/">Start Your 7-Day Free Trial</a> <a class="btn secondary" href="/docs/">Read the Docs</a></p>
 </section>"""
