@@ -263,6 +263,15 @@ def home(as_of):
 <p><a href="/product/">See the Proxy</a></p></article>
 </div>
 </section>
+<section id="model-routing">
+<h2>Model Routing</h2>
+<div class="cards">
+<article class="card"><h3>Name the Model, or Send auto</h3><p>Calls go to the model you choose. Send auto and the proxy picks the lowest-cost eligible model.</p></article>
+<article class="card"><h3>Only Eligible Models Are Used</h3><p>Before routing picks, models that are inactive, have no key or have no active price are left out.</p></article>
+<article class="card"><h3>Priced by the Model Served</h3><p>Whichever model answers, the call is priced at that model, with a sealed record you can audit.</p></article>
+</div>
+<p><a href="/product/#model-routing">See How Model Routing Works</a></p>
+</section>
 <section>
 <h2>Why Choose Us</h2>
 <div class="compare"><table>
@@ -376,6 +385,16 @@ def product():
 <li>Point your tools at one address.</li>
 <li>Calls go to the model you choose, or you can let the proxy pick the lowest-cost eligible model.</li>
 <li>Each call gets a price and a sealed record.</li>
+</ol>
+</section>
+<section id="model-routing">
+<h2>Model Routing</h2>
+<p>Name the model you want, or send auto and let the proxy choose from the models your account can use.</p>
+<ol class="steps">
+<li><strong>Your Model, or auto.</strong> A call that names a model goes to that model. A call that sends auto lets the proxy pick the lowest-cost eligible model. When auto picks, the choice is written on the call's record.</li>
+<li><strong>Eligible Models Only.</strong> Before any routing choice, the proxy leaves out models that are inactive, have no usable key, or have no active price. Those models are never chosen.</li>
+<li><strong>No Eligible Model, No Call.</strong> If no eligible model is left, the call is rejected with a clear message. Nothing goes to a vendor, and there is no charge.</li>
+<li><strong>Priced by the Model Served.</strong> Whichever model answers, the call is priced at that model, at its rate in force, and kept in a sealed record you can check later.</li>
 </ol>
 </section>
 <section id="available-today">
