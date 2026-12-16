@@ -9,6 +9,7 @@ from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site
@@ -87,6 +88,28 @@ def tracker_text():
     return build_site.TRACKER_PATH.read_text(encoding="utf-8")
 
 
+def _seed_change_row(data):
+    """Return the first recent change, or a valid synthetic row when that list is empty.
+
+    The negative-price and 0% self-tests mutate this row. An empty published list
+    has no [0], and indexing it raised IndexError before those checks could run.
+    """
+    rows = data["recent_changes"]
+    if rows:
+        return rows[0]
+    as_of = datetime.fromisoformat(data["as_of_iso"]).astimezone(ZoneInfo(data["tz"]))
+    row = {
+        "vendor": "Sample",
+        "model": "sample-model",
+        "token_type": "Input",
+        "old": "1.00",
+        "new": "2.00",
+        "effective": as_of.date().isoformat(),
+    }
+    rows.append(row)
+    return row
+
+
 def check_validator():
     now = datetime.now(timezone.utc)
     data = json.loads(tracker_text())
@@ -101,9 +124,16 @@ def check_validator():
         if not found:
             raise AssertionError(label + " was accepted")
 
+    def negative_price(sample):
+        _seed_change_row(sample)["old"] = "-1.00"
+
+    def zero_row(sample):
+        row = _seed_change_row(sample)
+        row["new"] = row["old"]
+
     boom(lambda d: d.pop("frontier"), "missing field")
-    boom(lambda d: d["recent_changes"][0].__setitem__("old", "-1.00"), "negative price")
-    boom(lambda d: d["recent_changes"][0].__setitem__("new", d["recent_changes"][0]["old"]), "0% row")
+    boom(negative_price, "negative price")
+    boom(zero_row, "0% row")
     future_as_of = (now + timedelta(hours=6)).replace(microsecond=0).isoformat()
     boom(lambda d: d.__setitem__("as_of_iso", future_as_of), "future as_of")
     return True, "missing field, negative price, 0% row and future as_of all fail; published file passes"

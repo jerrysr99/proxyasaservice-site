@@ -15,7 +15,6 @@ import refresh_tracker
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL = refresh_tracker.TRACKER_PATH
-REAL_MD5 = "0fb87bc67e6a1bb49ff22cca398b1aaa"
 
 
 def load_real():
@@ -167,7 +166,8 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(hashlib.md5(REAL.read_bytes()).hexdigest(), before)
 
     def test_real_file_unchanged(self):
-        self.assertEqual(hashlib.md5(REAL.read_bytes()).hexdigest(), REAL_MD5)
+        committed = subprocess.check_output(["git", "show", "HEAD:data/tracker.json"], cwd=ROOT)
+        self.assertEqual(REAL.read_bytes(), committed)
 
 
 if __name__ == "__main__":
