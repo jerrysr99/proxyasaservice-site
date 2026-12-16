@@ -1,105 +1,16 @@
 {
-  "as_of_iso": "2026-12-15T10:13:29-06:00",
+  "as_of_iso": "2026-12-16T10:15:59-06:00",
   "tz": "America/Chicago",
-  "recent_changes": [
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Input",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Cached input",
-      "old": "0.10",
-      "new": "0.20",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Cache write",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-argon",
-      "token_type": "Output",
-      "old": "10.00",
-      "new": "20.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Input",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Cached input",
-      "old": "0.10",
-      "new": "0.20",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Cache write",
-      "old": "2.00",
-      "new": "4.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "Google",
-      "model": "gemini-4-carbon",
-      "token_type": "Output",
-      "old": "10.00",
-      "new": "20.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.6-sol",
-      "token_type": "Input",
-      "old": "4.00",
-      "new": "5.00",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.6-sol",
-      "token_type": "Cached input",
-      "old": "0.40",
-      "new": "0.50",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.6-sol",
-      "token_type": "Cache write",
-      "old": "5.00",
-      "new": "6.25",
-      "effective": "2026-12-01"
-    },
-    {
-      "vendor": "OpenAI",
-      "model": "gpt-5.6-sol",
-      "token_type": "Output",
-      "old": "20.00",
-      "new": "30.00",
-      "effective": "2026-12-01"
-    }
-  ],
+  "recent_changes": [],
   "newly_tracked": [
+    {
+      "vendor": "Meta",
+      "model": "muse-ember-1.1",
+      "input": "0.07",
+      "cached_input": "0.002",
+      "output": "0.35",
+      "recorded": "2026-12-16"
+    },
     {
       "vendor": "MiniMax",
       "model": "minimax-m4-highspeed",
