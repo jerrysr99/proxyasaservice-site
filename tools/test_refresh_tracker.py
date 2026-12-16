@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import refresh_tracker
@@ -27,6 +28,24 @@ def newer(data, hours=1):
     return data
 
 
+def first_change(data):
+    """Return the first recent change, seeding one when the published list is empty."""
+    rows = data["recent_changes"]
+    if rows:
+        return rows[0]
+    moment = datetime.fromisoformat(data["as_of_iso"]).astimezone(ZoneInfo(data["tz"]))
+    row = {
+        "vendor": "Sample",
+        "model": "sample-model",
+        "token_type": "Input",
+        "old": "1.00",
+        "new": "2.00",
+        "effective": moment.date().isoformat(),
+    }
+    rows.append(row)
+    return row
+
+
 class RefreshTests(unittest.TestCase):
     def setUp(self):
         self.current = load_real()
@@ -43,7 +62,7 @@ class RefreshTests(unittest.TestCase):
 
     def test_schema_fail(self):
         data = newer(load_real())
-        data["recent_changes"][0]["old"] = "-1.00"
+        first_change(data)["old"] = "-1.00"
         errors = self.check(data)
         self.assertTrue(any("non-negative" in item for item in errors))
 
@@ -112,7 +131,7 @@ class RefreshTests(unittest.TestCase):
 
     def test_single_band_in_recent_changes_ok(self):
         data = newer(load_real())
-        data["recent_changes"][0]["band"] = "peak"
+        first_change(data)["band"] = "peak"
         errors = [item for item in self.check(data) if "band" in item]
         self.assertEqual(errors, [])
 
@@ -130,7 +149,7 @@ class RefreshTests(unittest.TestCase):
 
     def test_status_unconfirmed_rejected(self):
         data = newer(load_real())
-        data["recent_changes"][0]["status"] = "Unconfirmed"
+        first_change(data)["status"] = "Unconfirmed"
         errors = self.check(data)
         self.assertTrue(any("status is unconfirmed" in item for item in errors))
 
