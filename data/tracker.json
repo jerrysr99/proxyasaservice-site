@@ -1,7 +1,16 @@
 {
-  "as_of_iso": "2026-12-16T10:15:59-06:00",
+  "as_of_iso": "2026-12-17T10:15:07-06:00",
   "tz": "America/Chicago",
-  "recent_changes": [],
+  "recent_changes": [
+    {
+      "vendor": "TypeSafe",
+      "model": "jev-preview",
+      "token_type": "Input",
+      "old": "0.042",
+      "new": "0.021",
+      "effective": "2026-12-17"
+    }
+  ],
   "newly_tracked": [
     {
       "vendor": "Meta",
@@ -42,14 +51,6 @@
       "cached_input": "0.05",
       "output": "3.10",
       "recorded": "2026-12-03"
-    },
-    {
-      "vendor": "Z.ai",
-      "model": "glm-5.4",
-      "input": "1.40",
-      "cached_input": "0.26",
-      "output": "4.40",
-      "recorded": "2026-12-02"
     }
   ],
   "frontier": [
