@@ -1,5 +1,5 @@
 {
-  "as_of_iso": "2026-12-17T10:15:07-06:00",
+  "as_of_iso": "2026-12-18T10:12:06-06:00",
   "tz": "America/Chicago",
   "recent_changes": [
     {
@@ -12,6 +12,22 @@
     }
   ],
   "newly_tracked": [
+    {
+      "vendor": "Mistral",
+      "model": "mistral-5-flash",
+      "input": "0.21",
+      "cached_input": "0.025",
+      "output": "0.60",
+      "recorded": "2026-12-18"
+    },
+    {
+      "vendor": "Mistral",
+      "model": "mistral-5-nano",
+      "input": "0.105",
+      "cached_input": "0.0125",
+      "output": "0.30",
+      "recorded": "2026-12-18"
+    },
     {
       "vendor": "Meta",
       "model": "muse-ember-1.1",
@@ -43,14 +59,6 @@
       "cached_input": "0.033",
       "output": "3.30",
       "recorded": "2026-12-07"
-    },
-    {
-      "vendor": "MiniMax",
-      "model": "minimax-m4",
-      "input": "0.80",
-      "cached_input": "0.05",
-      "output": "3.10",
-      "recorded": "2026-12-03"
     }
   ],
   "frontier": [
