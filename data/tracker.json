@@ -1,5 +1,5 @@
 {
-  "as_of_iso": "2026-12-20T10:14:47-06:00",
+  "as_of_iso": "2026-12-21T10:20:34-06:00",
   "tz": "America/Chicago",
   "recent_changes": [
     {
@@ -12,6 +12,14 @@
     }
   ],
   "newly_tracked": [
+    {
+      "vendor": "Google",
+      "model": "gemini-helium",
+      "input": "1.50",
+      "cached_input": "0.075",
+      "output": "7.50",
+      "recorded": "2026-12-21"
+    },
     {
       "vendor": "Mistral",
       "model": "mistral-5-flash",
