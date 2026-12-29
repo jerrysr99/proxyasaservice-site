@@ -43,13 +43,104 @@
 <p class="lede">Route your AI calls through one proxy. Each call is priced at the model that actually served it, recorded, and checked against the tariff in force.</p>
 </div></div>
 <main id="content"><div class="wrap">
-<section>
+<section id="how-it-works">
+<span id="model-routing" class="anchor"></span>
 <h2>How It Works</h2>
-<ol class="steps">
-<li>Point your tools at one address.</li>
-<li>Calls go to the model you choose, or you can let the proxy pick the lowest-cost eligible model.</li>
-<li>Each call gets a price and a sealed record.</li>
-</ol>
+<svg class="flow flow-wide" viewBox="0 0 960 490" role="img" aria-labelledby="flow-wide-title flow-wide-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-wide-title">How It Works</title>
+<desc id="flow-wide-desc">An AI Client sends calls to ProxyAsAService, which routes them to OpenAI, xAI, Anthropic, Meta, Google, DeepSeek and more vendors, covering all models for each vendor. Usage Telemetry from the proxy goes to the Token Detail Record (TDR), then to Billing and Reconciliation.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14B8A6"/></marker></defs>
+<rect class="cb" x="20" y="144" width="180" height="72" rx="12"/>
+<text class="ct" x="110" y="187" text-anchor="middle">AI Client</text>
+<path class="ln" d="M200 180 L292 180" marker-end="url(#ah)"/>
+<rect class="pb" x="296" y="130" width="224" height="100" rx="12"/>
+<text class="pt" x="408" y="186" text-anchor="middle">ProxyAsAService</text>
+<path class="ln" d="M520 180 C575 180 575 52 620 52" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="30" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="58" text-anchor="middle">OpenAI</text>
+<text class="sm" x="812" y="58">All models</text>
+<path class="ln" d="M520 180 C575 180 575 106 620 106" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="84" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="112" text-anchor="middle">xAI</text>
+<text class="sm" x="812" y="112">All models</text>
+<path class="ln" d="M520 180 C575 180 575 160 620 160" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="138" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="166" text-anchor="middle">Anthropic</text>
+<text class="sm" x="812" y="166">All models</text>
+<path class="ln" d="M520 180 C575 180 575 214 620 214" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="192" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="220" text-anchor="middle">Meta</text>
+<text class="sm" x="812" y="220">All models</text>
+<path class="ln" d="M520 180 C575 180 575 268 620 268" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="246" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="274" text-anchor="middle">Google</text>
+<text class="sm" x="812" y="274">All models</text>
+<path class="ln" d="M520 180 C575 180 575 322 620 322" marker-end="url(#ah)"/>
+<rect class="vb" x="624" y="300" width="170" height="44" rx="8"/>
+<text class="vt" x="709" y="328" text-anchor="middle">DeepSeek</text>
+<text class="sm" x="812" y="328">All models</text>
+<path class="ln dash" d="M520 180 C575 180 575 376 620 376" marker-end="url(#ah)"/>
+<rect class="mb" x="624" y="354" width="170" height="44" rx="8"/>
+<text class="mt" x="709" y="382" text-anchor="middle">And more vendors</text>
+<path class="ln" d="M408 230 L408 290" marker-end="url(#ah)"/>
+<text class="lb" x="422" y="266">Usage Telemetry</text>
+<rect class="nb" x="268" y="294" width="280" height="60" rx="12"/>
+<text class="nt" x="408" y="330" text-anchor="middle">Token Detail Record (TDR)</text>
+<path class="ln" d="M408 354 L408 404" marker-end="url(#ah)"/>
+<rect class="nb" x="268" y="408" width="280" height="60" rx="12"/>
+<text class="nt" x="408" y="444" text-anchor="middle">Billing and Reconciliation</text>
+</svg>
+<svg class="flow flow-narrow" viewBox="0 0 350 880" role="img" aria-labelledby="flow-narrow-title flow-narrow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="flow-narrow-title">How It Works</title>
+<desc id="flow-narrow-desc">An AI Client sends calls to ProxyAsAService, which routes them to OpenAI, xAI, Anthropic, Meta, Google, DeepSeek and more vendors, covering all models for each vendor. Usage Telemetry from the proxy goes to the Token Detail Record (TDR), then to Billing and Reconciliation.</desc>
+<defs><marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14B8A6"/></marker></defs>
+<rect class="cb" x="75" y="10" width="200" height="56" rx="12"/>
+<text class="ct" x="175" y="45" text-anchor="middle">AI Client</text>
+<path class="ln" d="M175 66 L175 100" marker-end="url(#ahm)"/>
+<rect class="pb" x="55" y="104" width="240" height="70" rx="12"/>
+<text class="pt" x="175" y="146" text-anchor="middle">ProxyAsAService</text>
+<path class="ln" d="M175 174 L175 214 L20 214 L20 600"/>
+<path class="ln" d="M20 310 L62 310" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="290" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="316" text-anchor="middle">OpenAI</text>
+<text class="sm" x="228" y="316">All models</text>
+<path class="ln" d="M20 360 L62 360" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="340" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="366" text-anchor="middle">xAI</text>
+<text class="sm" x="228" y="366">All models</text>
+<path class="ln" d="M20 410 L62 410" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="390" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="416" text-anchor="middle">Anthropic</text>
+<text class="sm" x="228" y="416">All models</text>
+<path class="ln" d="M20 460 L62 460" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="440" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="466" text-anchor="middle">Meta</text>
+<text class="sm" x="228" y="466">All models</text>
+<path class="ln" d="M20 510 L62 510" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="490" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="516" text-anchor="middle">Google</text>
+<text class="sm" x="228" y="516">All models</text>
+<path class="ln" d="M20 560 L62 560" marker-end="url(#ahm)"/>
+<rect class="vb" x="66" y="540" width="150" height="40" rx="8"/>
+<text class="vt" x="141" y="566" text-anchor="middle">DeepSeek</text>
+<text class="sm" x="228" y="566">All models</text>
+<path class="ln dash" d="M20 600 L62 600" marker-end="url(#ahm)"/>
+<rect class="mb" x="66" y="580" width="150" height="40" rx="8"/>
+<text class="mt" x="141" y="606" text-anchor="middle">And more vendors</text>
+<path class="ln" d="M20 600 L20 636 L175 636 L175 656" marker-end="url(#ahm)"/>
+<text class="lb" x="185" y="652">Usage Telemetry</text>
+<rect class="nb" x="35" y="660" width="280" height="56" rx="12"/>
+<text class="nt" x="175" y="694" text-anchor="middle">Token Detail Record (TDR)</text>
+<path class="ln" d="M175 716 L175 756" marker-end="url(#ahm)"/>
+<rect class="nb" x="35" y="760" width="280" height="56" rx="12"/>
+<text class="nt" x="175" y="794" text-anchor="middle">Billing and Reconciliation</text>
+</svg>
+<ul class="route-pills" aria-label="Model Routing">
+<li>Name the Model, or Send auto</li>
+<li>Only Eligible Models Are Used</li>
+<li>No Eligible Model, No Call, No Charge</li>
+<li>Priced by the Model Served</li>
+</ul>
 </section>
 <section id="available-today">
 <h2>Available Today</h2>

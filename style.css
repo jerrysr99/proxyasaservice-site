@@ -322,3 +322,25 @@ footer nav ul { padding-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+.flow{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+.flow-wide{max-width:960px;margin:8px auto 4px}
+.flow-narrow{display:none;max-width:350px;margin:8px auto 4px}
+.flow .ln{fill:none;stroke:#14B8A6;stroke-width:2.5}
+.flow .dash{stroke-dasharray:6 5}
+.flow .cb{fill:#F3F6F9;stroke:#0B3A5B;stroke-width:2}
+.flow .ct{fill:#0B3A5B;font-size:22px;font-weight:600}
+.flow .pb{fill:#0B3A5B}
+.flow .pt{fill:#fff;font-size:24px;font-weight:800}
+.flow .vb{fill:#fff;stroke:#DDE3EA;stroke-width:2}
+.flow .vt{fill:#0B3A5B;font-size:19px;font-weight:600}
+.flow .sm{fill:#0F766E;font-size:14px;font-weight:600}
+.flow .mb{fill:#F3F6F9;stroke:#14B8A6;stroke-width:2;stroke-dasharray:6 5}
+.flow .mt{fill:#0B3A5B;font-size:17px;font-weight:600}
+.flow .nb{fill:#F3F6F9;stroke:#0B3A5B;stroke-width:2}
+.flow .nt{fill:#0B3A5B;font-size:20px;font-weight:600}
+.flow .lb{fill:#4B5563;font-size:15px;font-weight:600}
+.flow-narrow .ct,.flow-narrow .pt{font-size:22px}
+.flow-narrow .nt{font-size:19px}
+.route-pills{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0 0;padding:0;justify-content:center}
+.route-pills li{background:#F3F6F9;color:#0B3A5B;border:1px solid #DDE3EA;border-radius:999px;padding:6px 14px;font-weight:600;font-size:0.95rem}
+@media (max-width:700px){.flow-wide{display:none}.flow-narrow{display:block}.route-pills{justify-content:flex-start}}
