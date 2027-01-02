@@ -1,5 +1,5 @@
 {
-  "as_of_iso": "2027-01-01T10:24:40-06:00",
+  "as_of_iso": "2027-01-02T10:11:27-06:00",
   "tz": "America/Chicago",
   "recent_changes": [
     {
@@ -139,22 +139,6 @@
       "cached_input": "0.075",
       "output": "7.50",
       "recorded": "2026-12-21"
-    },
-    {
-      "vendor": "Mistral",
-      "model": "mistral-5-flash",
-      "input": "0.21",
-      "cached_input": "0.025",
-      "output": "0.60",
-      "recorded": "2026-12-18"
-    },
-    {
-      "vendor": "Mistral",
-      "model": "mistral-5-nano",
-      "input": "0.105",
-      "cached_input": "0.0125",
-      "output": "0.30",
-      "recorded": "2026-12-18"
     }
   ],
   "frontier": [
